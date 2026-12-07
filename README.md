@@ -52,7 +52,7 @@ Penelitian ini mengimplementasikan **pipeline Big Data end-to-end** untuk mengkl
 
 ## 🏆 Kinerja Model & Hasil Utama (Key Results)
 
-Model **Random Forest (Spark MLlib, B=100, depth=8)** dievaluasi dengan *hold-out* kronologis 80/20 (19.956 / 4.989 baris) dan *walk-forward* 5 fold dengan embargo 1 hari. Label = volatilitas jam t+1 (tanpa *look-ahead leakage*). Sumber angka: `output/model_evaluation.json`, `output/baseline_ablation.json`, `output/robustness.json`.
+Model **Random Forest (Spark MLlib, B=100, depth=8)** dievaluasi dengan *hold-out* kronologis 80/20 (19.956 / 4.989 baris) dan *walk-forward* 5 fold dengan embargo 1 hari. Label = volatilitas jam t+1 (tanpa *look-ahead leakage*). Sumber angka: `output/model_evaluation.json`, `output/baseline_ablation.json`, `output/robustness.json`, `output/block_bootstrap.json`.
 
 ### 📊 Hold-out (test set 4.989 baris; 21,6% volatil)
 
@@ -71,7 +71,7 @@ Model **Random Forest (Spark MLlib, B=100, depth=8)** dievaluasi dengan *hold-ou
 | Setting | AUC-ROC | Catatan |
 |:---|:---:|:---|
 | RF (hold-out) | 80.35% | Lebih baik dari LR dan aturan historis (uji DeLong p < 0,001) |
-| Gradient-Boosted Trees | 79.31% | RF sedikit lebih baik (DeLong p = 0,012) |
+| Gradient-Boosted Trees | 79.31% | Setara dengan RF: selisih tidak signifikan dengan bootstrap blok per hari perdagangan (p = 0,66), meskipun DeLong per baris memberi p = 0,012 |
 | Logistic Regression | 72.13% | |
 | Aturan volatilitas historis (σ7h > θ) | 70.36% | Recall tinggi (67.72%), banyak alarm palsu |
 | Walk-forward RF (5 fold) | 81.07 ± 2.98% | |
@@ -140,7 +140,9 @@ Dataset terstruktur mencakup 5 instrumen emas global (periode Agustus 2024 – J
 │   ├── charts/                  # Grafik visualisasi (PNG)
 │   ├── model_evaluation.json    # Metrik RF hold-out
 │   ├── baseline_ablation.json   # Baseline, ablasi, kontrol per instrumen
-│   └── robustness.json          # Session-aware, imbalance, GBT, uji statistik, walk-forward, benchmark
+│   ├── robustness.json          # Session-aware, imbalance, GBT, uji statistik, walk-forward, benchmark
+│   ├── block_bootstrap.json     # Bootstrap blok hari/minggu, memori JVM, ukuran partisi
+│   └── holdout_predictions.csv  # Prediksi hold-out RF/GBT/LR/aturan historis per baris
 ├── scripts/
 │   ├── 01_collect_gold_price.py # Yahoo Finance (hourly) -> partisi bergaya Hive
 │   ├── 02_collect_news.py       # NewsAPI -> JSON bergaya HBase (isi NEWS_API_KEY sendiri)
@@ -148,8 +150,9 @@ Dataset terstruktur mencakup 5 instrumen emas global (periode Agustus 2024 – J
 │   ├── 04_spark_ml_analysis.py  # Fitur Spark Window Functions + Random Forest
 │   ├── 05_visualization.py      # Grafik analisis
 │   ├── 06_baselines_ablation.py # Baseline, ablasi temporal/sentimen, GC=F-only & ETF-only
-│   └── 07_robustness.py         # Target session-aware, threshold/class weight, GBT, DeLong,
+│   ├── 07_robustness.py         # Target session-aware, threshold/class weight, GBT, DeLong,
 │                                #   bootstrap, walk-forward + embargo, sensitivitas θ, benchmark
+│   └── 08_block_bootstrap.py    # Bootstrap blok per hari perdagangan & minggu, memori JVM, partisi
 ├── fix_chart3.py                # Grafik metrik & feature importance
 ├── COLAB_NOTEBOOK.py            # Standalone pipeline siap Google Colab
 ├── gold_price_research.ipynb    # Jupyter Notebook interaktif
@@ -184,6 +187,7 @@ python scripts/04_spark_ml_analysis.py
 python scripts/05_visualization.py
 python scripts/06_baselines_ablation.py   # ±15 menit (Spark local)
 python scripts/07_robustness.py           # ±30 menit (±40 fit RF + benchmark)
+python scripts/08_block_bootstrap.py      # ±5 menit (bootstrap blok hari/minggu, 2.000 replikasi)
 ```
 
 > Catatan: skrip 06–07 membaca `data/processed/merged_dataset.csv`, sehingga bisa dijalankan tanpa mengambil ulang data. Angka RF bisa sedikit berbeda antar-run (mis. AUC 80.35% vs 80.39%) karena partisi data Spark.

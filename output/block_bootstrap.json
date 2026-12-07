@@ -1,0 +1,140 @@
+{
+  "spark": {
+    "version": "4.2.0",
+    "master": "local[*]",
+    "driver_memory": "4g",
+    "default_parallelism": 8,
+    "dataframe_partitions": 8,
+    "cached_dataframe_MB": 3.18,
+    "rf_fit_and_score_seconds": 60.8,
+    "peak_jvm_rss_MB": 1894.0
+  },
+  "day_block": {
+    "blocks": 117,
+    "replicates": 2000,
+    "AUC": {
+      "mean": 0.8058,
+      "ci95": [
+        0.7886,
+        0.8237
+      ]
+    },
+    "MCC": {
+      "mean": 0.3861,
+      "ci95": [
+        0.3473,
+        0.4231
+      ]
+    },
+    "Recall1": {
+      "mean": 0.3081,
+      "ci95": [
+        0.2849,
+        0.3321
+      ]
+    },
+    "dAUC_GBT": {
+      "mean": 0.0021,
+      "ci95": [
+        -0.0075,
+        0.0111
+      ],
+      "p_two_sided": 0.655
+    },
+    "dAUC_LR": {
+      "mean": 0.0846,
+      "ci95": [
+        0.069,
+        0.1
+      ],
+      "p_two_sided": 0.0
+    },
+    "dAUC_Hist": {
+      "mean": 0.1025,
+      "ci95": [
+        0.0852,
+        0.1195
+      ],
+      "p_two_sided": 0.0
+    },
+    "dAUC_noTemporal": {
+      "mean": 0.0711,
+      "ci95": [
+        0.0591,
+        0.0835
+      ],
+      "p_two_sided": 0.0
+    }
+  },
+  "week_block": {
+    "blocks": 21,
+    "replicates": 2000,
+    "AUC": {
+      "mean": 0.8053,
+      "ci95": [
+        0.784,
+        0.8256
+      ]
+    },
+    "MCC": {
+      "mean": 0.3858,
+      "ci95": [
+        0.3444,
+        0.4257
+      ]
+    },
+    "Recall1": {
+      "mean": 0.3082,
+      "ci95": [
+        0.2767,
+        0.3387
+      ]
+    },
+    "dAUC_GBT": {
+      "mean": 0.0016,
+      "ci95": [
+        -0.0066,
+        0.0085
+      ],
+      "p_two_sided": 0.625
+    },
+    "dAUC_LR": {
+      "mean": 0.0846,
+      "ci95": [
+        0.0686,
+        0.1002
+      ],
+      "p_two_sided": 0.0
+    },
+    "dAUC_Hist": {
+      "mean": 0.1027,
+      "ci95": [
+        0.0825,
+        0.1208
+      ],
+      "p_two_sided": 0.0
+    },
+    "dAUC_noTemporal": {
+      "mean": 0.071,
+      "ci95": [
+        0.0592,
+        0.0827
+      ],
+      "p_two_sided": 0.0
+    }
+  },
+  "storage": {
+    "hive_partitions": 15,
+    "hive_rows_min_max": [
+      698,
+      5755
+    ],
+    "hive_KB_min_max": [
+      123.1,
+      901.2
+    ],
+    "hive_total_MB": 4.07,
+    "merged_dataset_MB": 6.19,
+    "news_raw_KB": 183.2
+  }
+}
